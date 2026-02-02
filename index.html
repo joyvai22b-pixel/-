@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Public Service | Official</title>
+    
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Public%20Service%22,%22short_name%22:%22PS%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23FFD600%22,%22theme_color%22:%22%23FFD600%22}">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #F9FAFB; }
+        .rapido-yellow { background-color: #FFD600; }
+        .input-box { background: #fff; border: 1.5px solid #E5E7EB; border-radius: 12px; padding: 14px 15px; width: 100%; margin-bottom: 12px; outline: none; transition: 0.3s; }
+        .v-card { border: 2px solid transparent; background: white; transition: 0.3s; cursor: pointer; }
+        .v-card.selected { border-color: #FFD600; background: #FFFBEB; }
+        .hide { display: none !important; }
+        
+        /* Radar Animation */
+        .radar { position: relative; width: 100px; height: 100px; background: #FFD600; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 50px auto; }
+        .radar::after { content: ""; position: absolute; width: 100%; height: 100%; border: 4px solid #FFD600; border-radius: 50%; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+        
+        @keyframes slide { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .banner-text { animation: slide 15s linear infinite; white-space: nowrap; }
+    </style>
+</head>
+<body class="max-w-md mx-auto min-h-screen flex flex-col">
+
+    <div id="install-bar" class="bg-black text-white p-3 flex justify-between items-center sticky top-0 z-[100]">
+        <div class="flex items-center gap-2 text-xs font-bold">
+            <span class="bg-yellow-400 text-black px-2 py-0.5 rounded">APP</span> অ্যাপটি ইন্সটল করুন
+        </div>
+        <button id="download-btn" class="bg-yellow-400 text-black px-4 py-1.5 rounded-full text-xs font-black">INSTALL</button>
+    </div>
+
+    <header class="p-4 bg-white flex justify-between items-center">
+        <h1 class="text-2xl font-black italic tracking-tighter" onclick="tab('admin')">PUBLIC <span class="text-yellow-500">SERVICE</span></h1>
+        <a href="tel:6289071110" class="bg-gray-100 p-2 rounded-full border border-gray-200"><img src="https://cdn-icons-png.flaticon.com/512/3616/3616215.png" class="w-6"></a>
+    </header>
+
+    <main class="flex-grow p-4">
+        
+        <section id="sec-user">
+            <div class="bg-white p-5 rounded-3xl shadow-sm border border-gray-100">
+                <input type="text" id="u-name" placeholder="আপনার নাম" class="input-box">
+                <input type="text" id="u-from" placeholder="কোথা থেকে (ইংরেজি)" class="input-box">
+                <input type="text" id="u-to" placeholder="কোথায় যাবেন (ইংরেজি)" class="input-box">
+            </div>
+
+            <h3 class="font-black text-lg mt-6 mb-3">গাড়ি বেছে নিন</h3>
+            <div class="grid grid-cols-3 gap-2">
+                <div onclick="setVehicle('Bike', 10, this)" class="v-card p-3 rounded-2xl flex flex-col items-center shadow-sm">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3721/3721619.png" class="w-10">
+                    <p class="text-[11px] font-bold mt-1">Bike</p>
+                    <p class="text-[9px] text-green-600 font-black">৳১০/কিমি</p>
+                </div>
+                <div onclick="setVehicle('Auto', 15, this)" class="v-card p-3 rounded-2xl flex flex-col items-center shadow-sm">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3202/3202926.png" class="w-10">
+                    <p class="text-[11px] font-bold mt-1">Auto</p>
+                    <p class="text-[9px] text-green-600 font-black">৳১৫/কিমি</p>
+                </div>
+                <div onclick="setVehicle('Toto', 12, this)" class="v-card p-3 rounded-2xl flex flex-col items-center shadow-sm">
+                    <img src="https://cdn-icons-png.flaticon.com/512/750/750235.png" class="w-10">
+                    <p class="text-[11px] font-bold mt-1">Toto</p>
+                    <p class="text-[9px] text-green-600 font-black">৳১২/কিমি</p>
+                </div>
+            </div>
+            <button onclick="bookRide()" class="w-full bg-black text-white py-5 rounded-2xl font-black text-lg mt-8 shadow-2xl">এখনই বুক করুন</button>
+        </section>
+
+        <section id="sec-searching" class="hide text-center pt-20">
+            <div class="radar"><img src="https://cdn-icons-png.flaticon.com/512/3721/3721619.png" class="w-12"></div>
+            <h2 class="text-xl font-bold mt-10">ড্রাইভার খোঁজা হচ্ছে...</h2>
+            <p class="text-gray-500 text-sm">আমাদের ড্রাইভার আপনাকে ফোন করবে।</p>
+            <button onclick="location.reload()" class="mt-20 text-red-500 font-bold underline">বাতিল করুন</button>
+        </section>
+
+        <section id="sec-driver" class="hide">
+            <div class="bg-white p-6 rounded-3xl shadow-lg border border-gray-200">
+                <h2 class="font-black text-xl mb-4">ড্রাইভার প্যানেল</h2>
+                <input type="tel" id="dr-login-ph" placeholder="আপনার রেজিস্টার্ড ফোন নম্বর" class="input-box">
+                <button onclick="driverDutyStart()" class="w-full bg-black text-white p-4 rounded-xl font-bold">লগইন ও ডিউটি শুরু</button>
+                <p class="text-xs text-center mt-4 text-gray-500">রেজিস্ট্রেশনের জন্য অ্যাডমিনের সাথে যোগাযোগ করুন।</p>
+            </div>
+            
+            <div id="booking-req" class="hide mt-6 p-5 border-2 border-yellow-400 bg-yellow-50 rounded-2xl animate-bounce">
+                <h4 class="font-black">নতুন বুকিং রিকোয়েস্ট!</h4>
+                <p id="req-details" class="text-sm mt-2"></p>
+                <button onclick="this.parentElement.classList.add('hide')" class="mt-3 w-full bg-black text-white p-2 rounded-lg">Accept</button>
+            </div>
+        </section>
+
+        <section id="sec-admin" class="hide">
+            <div id="adm-login-box" class="p-6 bg-white rounded-3xl border-2 border-black">
+                <h2 class="font-black mb-4">অ্যাডমিন লগইন</h2>
+                <input type="password" id="adm-pass" placeholder="পিন কোড" class="input-box">
+                <button onclick="adminLogin()" class="w-full bg-black text-white p-4 rounded-xl">প্রবেশ করুন</button>
+            </div>
+            <div id="adm-dash" class="hide p-6 bg-white rounded-3xl border-2 border-green-500">
+                <h2 class="font-black mb-4">ড্রাইভার রেজিস্ট্রেশন</h2>
+                <input type="tel" id="new-dr-ph" placeholder="ড্রাইভারের নম্বর" class="input-box">
+                <select id="new-dr-cat" class="input-box">
+                    <option value="Bike">Bike</option>
+                    <option value="Auto">Auto</option>
+                    <option value="Toto">Toto</option>
+                </select>
+                <button onclick="registerDriver()" class="w-full bg-green-500 text-white p-4 rounded-xl font-bold">এক্টিভেট করুন (৭ দিন)</button>
+            </div>
+        </section>
+
+    </main>
+
+    <nav class="bg-white border-t p-4 flex justify-around sticky bottom-0">
+        <button onclick="tab('user')" class="flex flex-col items-center"><span class="text-xl">🏠</span><span class="text-[10px] font-bold">HOME</span></button>
+        <button onclick="tab('driver')" class="flex flex-col items-center"><span class="text-xl">🛵</span><span class="text-[10px] font-bold">DRIVER</span></button>
+    </nav>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyDJmu9uD5rT5ee1jNLpMQaTVIa_-yTrPzw",
+        databaseURL: "https://public-service-11054-default-rtdb.firebaseio.com",
+        projectId: "public-service-11054",
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let selV = ""; 
+
+    function tab(t) {
+        document.querySelectorAll('section').forEach(s => s.classList.add('hide'));
+        document.getElementById('sec-' + t).classList.remove('hide');
+    }
+
+    function setVehicle(v, r, el) {
+        selV = v;
+        document.querySelectorAll('.v-card').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+
+    // FIX 1: SEARCHING ANIMATION
+    function bookRide() {
+        const n = document.getElementById('u-name').value;
+        const f = document.getElementById('u-from').value;
+        const t = document.getElementById('u-to').value;
+        if(!n || !selV) return alert("সব তথ্য দিন!");
+
+        tab('searching'); // Show searching screen
+        
+        // Save to Database
+        db.ref('bookings/current').set({
+            customer: n,
+            from: f,
+            to: t,
+            vehicle: selV,
+            status: 'pending',
+            time: new Date().getTime()
+        });
+    }
+
+    // FIX 2: DRIVER REGISTRATION & LOGIN
+    function adminLogin() {
+        if(document.getElementById('adm-pass').value === "787648255") {
+            document.getElementById('adm-login-box').classList.add('hide');
+            document.getElementById('adm-dash').classList.remove('hide');
+        } else { alert("ভুল পিন!"); }
+    }
+
+    function registerDriver() {
+        const ph = document.getElementById('new-dr-ph').value;
+        const cat = document.getElementById('new-dr-cat').value;
+        if(!ph) return alert("নম্বর দিন!");
+        
+        const expiry = new Date().getTime() + (7 * 24 * 60 * 60 * 1000);
+        db.ref('drivers/' + ph).set({
+            active: true,
+            category: cat,
+            expiry: expiry
+        }).then(() => alert("ড্রাইভার এক্টিভেট সফল!"));
+    }
+
+    function driverDutyStart() {
+        const ph = document.getElementById('dr-login-ph').value;
+        if(!ph) return alert("ফোন নম্বর দিন!");
+
+        db.ref('drivers/' + ph).once('value', (snap) => {
+            const data = snap.val();
+            const now = new Date().getTime();
+
+            if(data && data.active && data.expiry > now) {
+                alert("লগইন সফল! বুকিংয়ের জন্য অপেক্ষা করুন।");
+                // Listen for bookings
+                db.ref('bookings/current').on('value', (bSnap) => {
+                    const b = bSnap.val();
+                    if(b && b.status === 'pending' && b.vehicle === data.category) {
+                        document.getElementById('booking-req').classList.remove('hide');
+                        document.getElementById('req-details').innerText = `নাম: ${b.customer}\nকোথা থেকে: ${b.from}\nকোথায়: ${b.to}`;
+                    }
+                });
+            } else {
+                alert("আপনার আইডি এক্টিভ নেই। দয়া করে 6289071110 নম্বরে যোগাযোগ করুন।");
+            }
+        });
+    }
+</script>
+</body>
+</html>
